@@ -122,16 +122,18 @@ document.querySelectorAll('[data-carousel]').forEach((carousel) => {
             card.style.opacity = isVisible ? opacity : 1;
             card.tabIndex = isVisible && card.matches('a') ? 0 : -1;
         });
-        previous.disabled = startIndex === 0;
-        next.disabled = startIndex >= maxStart;
+        previous.disabled = maxStart === 0;
+        next.disabled = maxStart === 0;
     }
 
     previous.addEventListener('click', () => {
-        startIndex = Math.max(0, startIndex - 1);
+        const maxStart = Math.max(0, cards.length - visibleCount());
+        startIndex = startIndex === 0 ? maxStart : startIndex - 1;
         updateCarousel();
     });
     next.addEventListener('click', () => {
-        startIndex = Math.min(cards.length - visibleCount(), startIndex + 1);
+        const maxStart = Math.max(0, cards.length - visibleCount());
+        startIndex = startIndex >= maxStart ? 0 : startIndex + 1;
         updateCarousel();
     });
     carousel.addEventListener('keydown', (event) => {
@@ -203,21 +205,30 @@ document.querySelectorAll('[data-detail-carousel]').forEach((carousel) => {
         return Math.max(0, track.scrollWidth - windowEl.clientWidth);
     }
 
+    function lastIndex() {
+        const limit = maxOffset();
+        if (limit <= 1 || !slides.length) return 0;
+        const first = slides[0].offsetLeft;
+        const index = slides.findIndex(slide => slide.offsetLeft - first >= limit - 1);
+        return index === -1 ? slides.length - 1 : index;
+    }
+
     function update() {
         if (!slides.length) return;
+        currentIndex = Math.min(currentIndex, lastIndex());
         const target = slides[currentIndex].offsetLeft - slides[0].offsetLeft;
         const offset = Math.min(target, maxOffset());
         track.style.transform = `translateX(${-offset}px)`;
-        previous.disabled = currentIndex === 0;
-        next.disabled = offset >= maxOffset() - 1 || currentIndex === slides.length - 1;
+        previous.disabled = lastIndex() === 0;
+        next.disabled = lastIndex() === 0;
     }
 
     previous.addEventListener('click', () => {
-        currentIndex = Math.max(0, currentIndex - 1);
+        currentIndex = currentIndex === 0 ? lastIndex() : currentIndex - 1;
         update();
     });
     next.addEventListener('click', () => {
-        currentIndex = Math.min(slides.length - 1, currentIndex + 1);
+        currentIndex = currentIndex >= lastIndex() ? 0 : currentIndex + 1;
         update();
     });
     carousel.addEventListener('keydown', (event) => {
