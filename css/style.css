@@ -896,17 +896,24 @@ header::before {
 
 
 /* About page — portrait and personal photography */
+.about-image {
+    --about-photo-width: min(92%, 440px, calc(100% - 68px));
+}
 .about-image > .about-portrait {
-    width: 84%;
-    max-width: 400px;
+    width: var(--about-photo-width);
     margin: 0 auto 24px;
 }
 .about-travel-carousel {
     --visible: 1;
     --card-gap: 16px;
-    width: 100%;
-    max-width: 440px;
+    grid-template-columns: 24px minmax(0, 1fr) 24px;
+    gap: 10px;
+    width: calc(var(--about-photo-width) + 68px);
+    max-width: 100%;
     margin-inline: auto;
+}
+.about-travel-carousel .carousel-arrow {
+    width: 24px;
 }
 .about-travel-carousel .preview-media {
     aspect-ratio: 3 / 2;
