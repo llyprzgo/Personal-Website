@@ -876,3 +876,22 @@ body.aurora-edges-page .aurora-background {
         rgba(0, 0, 0, 1) 100%
     );
 }
+
+
+/* Blend the fixed navigation backdrop into the page below.
+   Keep the original header area opaque to conceal scrolling content. */
+header::before {
+    height: 136px;
+    background-repeat: no-repeat;
+    background-size: 100% 100%;
+    -webkit-mask-image: linear-gradient(to bottom, #000 0, #000 96px, transparent 136px);
+    mask-image: linear-gradient(to bottom, #000 0, #000 96px, transparent 136px);
+    pointer-events: none;
+}
+@media (max-width: 800px) {
+    header::before {
+        height: 108px;
+        -webkit-mask-image: linear-gradient(to bottom, #000 0, #000 76px, transparent 108px);
+        mask-image: linear-gradient(to bottom, #000 0, #000 76px, transparent 108px);
+    }
+}
