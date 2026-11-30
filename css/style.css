@@ -897,8 +897,8 @@ header::before {
 
 /* About page — portrait and personal photography */
 .about-image > .about-portrait {
-    width: 76%;
-    max-width: 360px;
+    width: 84%;
+    max-width: 400px;
     margin: 0 auto 24px;
 }
 .about-travel-carousel {
