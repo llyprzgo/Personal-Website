@@ -256,9 +256,9 @@ document.querySelectorAll('[data-detail-carousel]').forEach((carousel) => {
         ctx.clearRect(0, 0, width, height);
         // Concentrated color fields separated by distinct cream pockets.
         const colors = [
-            [.12 + (x-.5)*1.02 + .12*Math.sin(phase), .72 + (y-.5)*.96 + .10*Math.cos(phase), '153,57,85', .64, .47],
-            [.82 + (x-.5)*.94 + .10*Math.cos(phase*.8), .23 + (y-.5)*.90 + .12*Math.sin(phase*.8), '0,159,253', .66, .48],
-            [.88 - (x-.5)*.88 + .11*Math.sin(phase*.7), .92 - (y-.5)*.84 - .12*Math.sin(phase*.7), '165,36,61', .62, .45],
+            [.12 + (x-.5)*1.02 + .12*Math.sin(phase), .72 + (y-.5)*.96 + .10*Math.cos(phase), '23,74,56', .66, .47],
+            [.82 + (x-.5)*.94 + .10*Math.cos(phase*.8), .23 + (y-.5)*.90 + .12*Math.sin(phase*.8), '0,159,253', .64, .48],
+            [.88 - (x-.5)*.88 + .11*Math.sin(phase*.7), .92 - (y-.5)*.84 - .12*Math.sin(phase*.7), '42,111,99', .60, .45],
             [.42 - (x-.5)*.35 + .07*Math.cos(phase*.9), .38 + (y-.5)*.30, '252,250,238', 1, .22],
             [.54 + (x-.5)*.40, .86 - (y-.5)*.32 + .07*Math.sin(phase), '252,250,238', 1, .25]
         ];
