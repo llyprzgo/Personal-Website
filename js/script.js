@@ -254,16 +254,20 @@ document.querySelectorAll('[data-detail-carousel]').forEach((carousel) => {
     }
     function draw() {
         ctx.clearRect(0, 0, width, height);
+        // Concentrated color fields separated by distinct cream pockets.
         const colors = [
-            [.12 + (x-.5)*.6 + .10*Math.sin(phase), .72 + (y-.5)*.6 + .08*Math.cos(phase), '153,57,85', .39],
-            [.82 + (x-.5)*.6 + .08*Math.cos(phase*.8), .23 + (y-.5)*.55 + .10*Math.sin(phase*.8), '0,159,253', .42],
-            [.88 - (x-.5)*.5 + .09*Math.sin(phase*.7), .92 - (y-.5)*.5 - .10*Math.sin(phase*.7), '165,36,61', .37]
+            [.12 + (x-.5)*1.02 + .12*Math.sin(phase), .72 + (y-.5)*.96 + .10*Math.cos(phase), '153,57,85', .64, .47],
+            [.82 + (x-.5)*.94 + .10*Math.cos(phase*.8), .23 + (y-.5)*.90 + .12*Math.sin(phase*.8), '0,159,253', .66, .48],
+            [.88 - (x-.5)*.88 + .11*Math.sin(phase*.7), .92 - (y-.5)*.84 - .12*Math.sin(phase*.7), '165,36,61', .62, .45],
+            [.42 - (x-.5)*.35 + .07*Math.cos(phase*.9), .38 + (y-.5)*.30, '252,250,238', 1, .22],
+            [.54 + (x-.5)*.40, .86 - (y-.5)*.32 + .07*Math.sin(phase), '252,250,238', 1, .25]
         ];
-        for (const [a,b,color,opacity] of colors) {
-            const radius = Math.max(width*.57, height*.75);
+        for (const [a,b,color,opacity,spread] of colors) {
+            const radius = Math.max(width*spread, height*spread*1.25);
             const g = ctx.createRadialGradient(a*width,b*height,0,a*width,b*height,radius);
             g.addColorStop(0, 'rgba('+color+','+opacity+')');
-            g.addColorStop(.42, 'rgba('+color+','+(opacity*.58)+')');
+            g.addColorStop(.22, 'rgba('+color+','+opacity+')');
+            g.addColorStop(.52, 'rgba('+color+','+(opacity*.55)+')');
             g.addColorStop(1, 'rgba('+color+',0)');
             ctx.fillStyle = g;
             ctx.fillRect(0,0,width,height);
@@ -284,7 +288,7 @@ document.querySelectorAll('[data-detail-carousel]').forEach((carousel) => {
         const dt = previous ? Math.min((now-previous)/1000,.05) : 0;
         previous = now;
         phase += dt*.22;
-        const smooth = 1-Math.exp(-dt*2.3);
+        const smooth = 1-Math.exp(-dt*4.6);
         x += (targetX-x)*smooth;
         y += (targetY-y)*smooth;
         draw();
