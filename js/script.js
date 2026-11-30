@@ -228,3 +228,96 @@ document.querySelectorAll('[data-detail-carousel]').forEach((carousel) => {
     window.addEventListener('resize', update);
     update();
 });
+
+
+// ========================================
+// INTERACTIVE AURORA BACKGROUND
+// ========================================
+(() => {
+    const canvas = document.querySelector('.aurora-background');
+    const toggle = document.querySelector('.motion-toggle');
+    if (!canvas || !toggle) return;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) { toggle.hidden = true; return; }
+    const preference = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const key = 'portfolio-aurora-motion';
+    let saved = null;
+    try { saved = JSON.parse(sessionStorage.getItem(key)); } catch (_) {}
+    let active = typeof saved?.active === 'boolean' ? saved.active : !preference.matches;
+    let phase = Number.isFinite(saved?.phase) ? saved.phase : 0;
+    let x = Number.isFinite(saved?.x) ? saved.x : .5;
+    let y = Number.isFinite(saved?.y) ? saved.y : .5;
+    let targetX = x, targetY = y;
+    let width = 1, height = 1, frame = 0, previous = 0;
+    function save() {
+        try { sessionStorage.setItem(key, JSON.stringify({active, phase, x, y})); } catch (_) {}
+    }
+    function draw() {
+        ctx.clearRect(0, 0, width, height);
+        const colors = [
+            [.12 + (x-.5)*.6 + .10*Math.sin(phase), .72 + (y-.5)*.6 + .08*Math.cos(phase), '153,57,85', .39],
+            [.82 + (x-.5)*.6 + .08*Math.cos(phase*.8), .23 + (y-.5)*.55 + .10*Math.sin(phase*.8), '0,159,253', .42],
+            [.88 - (x-.5)*.5 + .09*Math.sin(phase*.7), .92 - (y-.5)*.5 - .10*Math.sin(phase*.7), '165,36,61', .37]
+        ];
+        for (const [a,b,color,opacity] of colors) {
+            const radius = Math.max(width*.57, height*.75);
+            const g = ctx.createRadialGradient(a*width,b*height,0,a*width,b*height,radius);
+            g.addColorStop(0, 'rgba('+color+','+opacity+')');
+            g.addColorStop(.42, 'rgba('+color+','+(opacity*.58)+')');
+            g.addColorStop(1, 'rgba('+color+',0)');
+            ctx.fillStyle = g;
+            ctx.fillRect(0,0,width,height);
+        }
+    }
+    function resize() {
+        width = Math.max(1, canvas.clientWidth);
+        height = Math.max(1, canvas.clientHeight);
+        const ratio = Math.min(window.devicePixelRatio || 1, 1.5);
+        canvas.width = Math.round(width*ratio);
+        canvas.height = Math.round(height*ratio);
+        ctx.setTransform(canvas.width/width,0,0,canvas.height/height,0,0);
+        draw();
+    }
+    function tick(now) {
+        frame = 0;
+        if (!active || document.hidden) return;
+        const dt = previous ? Math.min((now-previous)/1000,.05) : 0;
+        previous = now;
+        phase += dt*.22;
+        const smooth = 1-Math.exp(-dt*2.3);
+        x += (targetX-x)*smooth;
+        y += (targetY-y)*smooth;
+        draw();
+        frame = requestAnimationFrame(tick);
+    }
+    function sync() {
+        toggle.setAttribute('aria-checked', String(active));
+        toggle.title = active ? 'Freeze background motion' : 'Enable background motion';
+        if (frame) cancelAnimationFrame(frame);
+        frame = 0;
+        previous = 0;
+        if (active && !document.hidden) frame = requestAnimationFrame(tick);
+        else draw();
+    }
+    window.addEventListener('pointermove', event => {
+        if (!active || event.pointerType === 'touch') return;
+        targetX = Math.max(0,Math.min(1,event.clientX/width));
+        targetY = Math.max(0,Math.min(1,event.clientY/height));
+    }, {passive:true});
+    toggle.addEventListener('click', () => {
+        active = !active;
+        targetX = x; targetY = y;
+        sync(); save();
+    });
+    preference.addEventListener('change', event => {
+        if (event.matches) { active = false; sync(); save(); }
+    });
+    window.addEventListener('resize', resize);
+    window.addEventListener('pagehide', save);
+    window.addEventListener('pageshow', sync);
+    document.addEventListener('visibilitychange', () => { save(); sync(); });
+    resize();
+    // Canvas now owns the color field; avoid doubling the static fallback.
+    canvas.style.background = 'transparent';
+    sync();
+})();
