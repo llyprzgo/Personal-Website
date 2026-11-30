@@ -900,14 +900,8 @@ header::before {
     --about-photo-width: min(92%, 440px, calc(100% - 68px));
 }
 .about-image > .about-portrait {
-<<<<<<< HEAD
     width: var(--about-photo-width);
     margin: 0 auto 24px;
-=======
-    width: 95%;
-    max-width: 400px;
-    margin: 0 auto 20px;
->>>>>>> 5774cf7 (some changes)
 }
 .about-travel-carousel {
     --visible: 1;
