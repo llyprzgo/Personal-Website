@@ -772,8 +772,8 @@ body.aurora-page {
     pointer-events: none;
     background:
         radial-gradient(ellipse at 12% 72%, rgba(23, 74, 56, .39), transparent 62%),
-        radial-gradient(ellipse at 82% 23%, rgba(44, 125, 160, 1), transparent 62%),
-        radial-gradient(ellipse at 88% 92%, rgba(42, 111, 99, .37), transparent 62%),
+        radial-gradient(ellipse at 82% 23%, rgba(141, 170, 145, 1), transparent 62%),
+        radial-gradient(ellipse at 88% 92%, rgba(201, 214, 185, .37), transparent 62%),
         var(--background);
 }
 .aurora-page .navbar .motion-toggle {
@@ -845,8 +845,8 @@ header::before {
     background:
         radial-gradient(ellipse at 48% 0%, #FCFAEE 0%, #FCFAEE 12%, transparent 43%),
         radial-gradient(ellipse at 0% 20%, rgba(23, 74, 56, .64), transparent 55%),
-        radial-gradient(ellipse at 75% 0%, rgba(0, 159, 253, .57), transparent 52%),
-        radial-gradient(ellipse at 100% 90%, rgba(42, 111, 99, .60), transparent 48%),
+        radial-gradient(ellipse at 75% 0%, rgba(141, 170, 145, .57), transparent 52%),
+        radial-gradient(ellipse at 100% 90%, rgba(201, 214, 185, .60), transparent 48%),
         #FCFAEE;
 }
 @media (max-width: 800px) {
