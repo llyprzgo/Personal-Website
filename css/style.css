@@ -856,6 +856,7 @@ header::before {
 
 /* Projects page only: keep the moving gradient around the edges. */
 body.aurora-edges-page .aurora-background {
+    opacity: 0.8;
     -webkit-mask-image: radial-gradient(
         ellipse at center,
         transparent 0%,
