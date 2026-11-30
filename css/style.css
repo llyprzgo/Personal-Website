@@ -772,7 +772,7 @@ body.aurora-page {
     pointer-events: none;
     background:
         radial-gradient(ellipse at 12% 72%, rgba(23, 74, 56, .39), transparent 62%),
-        radial-gradient(ellipse at 82% 23%, rgba(0, 159, 253, .42), transparent 62%),
+        radial-gradient(ellipse at 82% 23%, rgba(44, 125, 160, 1), transparent 62%),
         radial-gradient(ellipse at 88% 92%, rgba(42, 111, 99, .37), transparent 62%),
         var(--background);
 }
