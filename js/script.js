@@ -95,55 +95,122 @@ window.addEventListener("resize", fitHomepageText);
 // PROJECT CAROUSELS
 // ========================================
 
-document.querySelectorAll('[data-carousel]').forEach((carousel) => {
-    const track = carousel.querySelector('.carousel-track');
-    const cards = Array.from(track.querySelectorAll('.preview-card'));
-    const previous = carousel.querySelector('[data-prev]');
-    const next = carousel.querySelector('[data-next]');
-    let startIndex = 0;
+// Three copies of the sequence let the next/previous image slide in normally.
+// After crossing a boundary, reset to the identical middle copy without animation.
+function setupCircularCarousel(carousel, detail = false) {
+    const track = carousel.querySelector(detail ? '.detail-carousel-track' : '.carousel-track');
+    const viewport = carousel.querySelector(detail ? '.detail-carousel-window' : '.carousel-window');
+    const originals = Array.from(track.querySelectorAll(detail ? '.detail-slide' : '.preview-card'));
+    const previous = carousel.querySelector(detail ? '[data-detail-prev]' : '[data-prev]');
+    const next = carousel.querySelector(detail ? '[data-detail-next]' : '[data-next]');
+    const count = originals.length;
+    if (!count) { previous.disabled = next.disabled = true; return; }
 
-    function visibleCount() {
-        return Number(getComputedStyle(carousel).getPropertyValue('--visible').trim()) || 5;
+    const clone = node => {
+        const copy = node.cloneNode(true);
+        copy.removeAttribute('id');
+        copy.querySelectorAll('[id]').forEach(el => el.removeAttribute('id'));
+        return copy;
+    };
+    if (count > 1) {
+        track.prepend(...originals.map(clone));
+        track.append(...originals.map(clone));
     }
+    const items = Array.from(track.children);
+    let index = count > 1 ? count : 0;
+    let moving = false, timer = 0;
+    const queue = [];
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const duration = detail ? 380 : 420;
+    const position = i => items[i].getBoundingClientRect().left - items[0].getBoundingClientRect().left;
+    const visibleCount = () => Number(getComputedStyle(carousel).getPropertyValue('--visible').trim()) || 5;
+    const canMove = () => count > 1;
 
-    function updateCarousel() {
-        const visible = visibleCount();
-        const maxStart = Math.max(0, cards.length - visible);
-        startIndex = Math.min(startIndex, maxStart);
-
-        // offsetLeft accounts for both card width and the CSS grid gap.
-        const offset = cards[startIndex].offsetLeft - cards[0].offsetLeft;
-        track.style.transform = `translateX(${-offset}px)`;
-
-        cards.forEach((card, index) => {
-            const position = index - startIndex;
-            const isVisible = position >= 0 && position < visible;
-            const opacity = position < 2 ? 1 : Math.max(0.4, 1 - (position - 1) * 0.2);
-            card.style.opacity = isVisible ? opacity : 1;
-            card.tabIndex = isVisible && card.matches('a') ? 0 : -1;
+    function render(instant = false) {
+        const offset = position(index);
+        if (instant) {
+            track.style.transition = 'none';
+            items.forEach(item => item.style.transition = 'none');
+        }
+        track.style.transform = 'translateX(' + (-offset) + 'px)';
+        items.forEach((item, i) => {
+            const slot = i - index;
+            const visible = detail
+                ? position(i) + item.getBoundingClientRect().width > offset + 1 &&
+                  position(i) < offset + viewport.clientWidth - 1
+                : slot >= 0 && slot < visibleCount();
+            if (!detail) {
+                item.style.opacity = visible ? (slot < 2 ? 1 : Math.max(.4, 1 - (slot - 1) * .2)) : 1;
+            }
+            item.tabIndex = visible && (detail || item.matches('a')) ? 0 : -1;
+            if (visible) item.removeAttribute('aria-hidden');
+            else item.setAttribute('aria-hidden', 'true');
         });
-        previous.disabled = maxStart === 0;
-        next.disabled = maxStart === 0;
+        if (instant) {
+            void track.offsetWidth;
+            track.style.transition = '';
+            items.forEach(item => item.style.transition = '');
+        }
+        previous.disabled = next.disabled = !canMove();
     }
 
-    previous.addEventListener('click', () => {
-        const maxStart = Math.max(0, cards.length - visibleCount());
-        startIndex = startIndex === 0 ? maxStart : startIndex - 1;
-        updateCarousel();
+    function finish() {
+        if (!moving) return;
+        clearTimeout(timer);
+        moving = false;
+        const normalized = count + ((index % count) + count) % count;
+        if (index !== normalized) {
+            const focused = document.activeElement === items[index];
+            index = normalized;
+            render(true);
+            if (focused) items[index].focus({preventScroll:true});
+        } else render(true);
+        if (queue.length) step(queue.shift());
+    }
+
+    function step(direction) {
+        if (!canMove()) return;
+        if (moving) { queue.push(direction); return; }
+        index += direction;
+        moving = true;
+        render(reduced.matches);
+        if (reduced.matches) finish();
+        else timer = setTimeout(finish, duration + 60);
+    }
+    track.addEventListener('transitionend', event => {
+        if (event.target === track && event.propertyName === 'transform') finish();
     });
-    next.addEventListener('click', () => {
-        const maxStart = Math.max(0, cards.length - visibleCount());
-        startIndex = startIndex >= maxStart ? 0 : startIndex + 1;
-        updateCarousel();
-    });
-    carousel.addEventListener('keydown', (event) => {
-        if (event.target.closest('.preview-card')) return;
+    previous.addEventListener('click', () => step(-1));
+    next.addEventListener('click', () => step(1));
+    carousel.addEventListener('keydown', event => {
         if (event.key === 'ArrowLeft') { event.preventDefault(); previous.click(); }
         if (event.key === 'ArrowRight') { event.preventDefault(); next.click(); }
     });
-    window.addEventListener('resize', updateCarousel);
-    updateCarousel();
-});
+    if (detail) {
+        // Synchronize natural image proportions across all copies.
+        items.forEach((item, i) => {
+            const image = item.querySelector('img');
+            if (!image) return;
+            const setRatio = () => {
+                if (!image.naturalWidth || !image.naturalHeight) return;
+                const ratio = image.naturalWidth + ' / ' + image.naturalHeight;
+                items.forEach((copy, j) => {
+                    if (j % count === i % count) copy.style.setProperty('--image-ratio', ratio);
+                });
+                if (!moving) render(true);
+            };
+            if (image.complete) setRatio();
+            else image.addEventListener('load', setRatio, {once:true});
+        });
+    }
+    window.addEventListener('resize', () => {
+        if (moving) { queue.length = 0; finish(); }
+        else render(true);
+    });
+    render(true);
+}
+
+document.querySelectorAll('[data-carousel]').forEach(carousel => setupCircularCarousel(carousel));
 
 // ========================================
 // IMAGE LIGHTBOX FOR PROJECT DETAIL PAGES
@@ -155,14 +222,14 @@ if (lightbox) {
     const closeButton = lightbox.querySelector('.lightbox-close');
     let opener = null;
 
-    document.querySelectorAll('[data-lightbox-src]').forEach((button) => {
-        button.addEventListener('click', () => {
-            opener = button;
-            expandedImage.src = button.dataset.lightboxSrc;
-            expandedImage.alt = button.dataset.lightboxAlt || 'Expanded project image';
-            lightbox.showModal();
-            closeButton.focus();
-        });
+    document.addEventListener('click', event => {
+        const button = event.target.closest('[data-lightbox-src]');
+        if (!button) return;
+        opener = button;
+        expandedImage.src = button.dataset.lightboxSrc;
+        expandedImage.alt = button.dataset.lightboxAlt || 'Expanded project image';
+        lightbox.showModal();
+        closeButton.focus();
     });
     closeButton.addEventListener('click', () => lightbox.close());
     lightbox.addEventListener('click', (event) => {
@@ -179,67 +246,7 @@ if (lightbox) {
 // INDIVIDUAL PROJECT — FINAL / PROCESS CAROUSELS
 // ========================================
 
-document.querySelectorAll('[data-detail-carousel]').forEach((carousel) => {
-    const windowEl = carousel.querySelector('.detail-carousel-window');
-    const track = carousel.querySelector('.detail-carousel-track');
-    const slides = Array.from(track.querySelectorAll('.detail-slide'));
-    const previous = carousel.querySelector('[data-detail-prev]');
-    const next = carousel.querySelector('[data-detail-next]');
-    let currentIndex = 0;
-
-    // Calculate the aspect ratio of each image once it's available.
-    // This also supports future rectangular images without editing CSS.
-    slides.forEach((slide) => {
-        const image = slide.querySelector('img');
-        const setRatio = () => {
-            if (image.naturalWidth && image.naturalHeight) {
-                slide.style.setProperty('--image-ratio', `${image.naturalWidth} / ${image.naturalHeight}`);
-                update();
-            }
-        };
-        if (image.complete) setRatio();
-        else image.addEventListener('load', setRatio, { once: true });
-    });
-
-    function maxOffset() {
-        return Math.max(0, track.scrollWidth - windowEl.clientWidth);
-    }
-
-    function lastIndex() {
-        const limit = maxOffset();
-        if (limit <= 1 || !slides.length) return 0;
-        const first = slides[0].offsetLeft;
-        const index = slides.findIndex(slide => slide.offsetLeft - first >= limit - 1);
-        return index === -1 ? slides.length - 1 : index;
-    }
-
-    function update() {
-        if (!slides.length) return;
-        currentIndex = Math.min(currentIndex, lastIndex());
-        const target = slides[currentIndex].offsetLeft - slides[0].offsetLeft;
-        const offset = Math.min(target, maxOffset());
-        track.style.transform = `translateX(${-offset}px)`;
-        previous.disabled = lastIndex() === 0;
-        next.disabled = lastIndex() === 0;
-    }
-
-    previous.addEventListener('click', () => {
-        currentIndex = currentIndex === 0 ? lastIndex() : currentIndex - 1;
-        update();
-    });
-    next.addEventListener('click', () => {
-        currentIndex = currentIndex >= lastIndex() ? 0 : currentIndex + 1;
-        update();
-    });
-    carousel.addEventListener('keydown', (event) => {
-        // Don't interfere with Enter/Space on slides or buttons.
-        if (event.key === 'ArrowLeft') { event.preventDefault(); previous.click(); }
-        if (event.key === 'ArrowRight') { event.preventDefault(); next.click(); }
-    });
-    window.addEventListener('resize', update);
-    update();
-});
-
+document.querySelectorAll('[data-detail-carousel]').forEach(carousel => setupCircularCarousel(carousel, true));
 
 // ========================================
 // INTERACTIVE AURORA BACKGROUND
