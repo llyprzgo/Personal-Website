@@ -246,7 +246,48 @@ if (lightbox) {
 // INDIVIDUAL PROJECT — FINAL / PROCESS CAROUSELS
 // ========================================
 
-document.querySelectorAll('[data-detail-carousel]').forEach(carousel => setupCircularCarousel(carousel, true));
+document.querySelectorAll('[data-detail-carousel]').forEach(carousel => {
+    // The design project's three final compositions stay in their original finite gallery.
+    if (!carousel.closest('[aria-labelledby="final-products-heading"]') || carousel.closest('.process-gallery')) {
+        setupCircularCarousel(carousel, true);
+        return;
+    }
+    const track = carousel.querySelector('.detail-carousel-track');
+    const viewport = carousel.querySelector('.detail-carousel-window');
+    const slides = Array.from(track.querySelectorAll('.detail-slide'));
+    const previous = carousel.querySelector('[data-detail-prev]');
+    const next = carousel.querySelector('[data-detail-next]');
+    let index = 0;
+    const maxOffset = () => Math.max(0, track.scrollWidth - viewport.clientWidth);
+    const offsetAt = i => slides[i].offsetLeft - slides[0].offsetLeft;
+    function update() {
+        if (!slides.length) return;
+        if (maxOffset() <= 1) index = 0;
+        const offset = Math.min(offsetAt(index), maxOffset());
+        track.style.transform = 'translateX(' + (-offset) + 'px)';
+        previous.disabled = index === 0;
+        next.disabled = offset >= maxOffset() - 1 || index === slides.length - 1;
+    }
+    slides.forEach(slide => {
+        const image = slide.querySelector('img');
+        const setRatio = () => {
+            if (image.naturalWidth && image.naturalHeight) {
+                slide.style.setProperty('--image-ratio', image.naturalWidth + ' / ' + image.naturalHeight);
+                update();
+            }
+        };
+        if (image.complete) setRatio();
+        else image.addEventListener('load', setRatio, {once:true});
+    });
+    previous.addEventListener('click', () => { index = Math.max(0, index - 1); update(); });
+    next.addEventListener('click', () => { index = Math.min(slides.length - 1, index + 1); update(); });
+    carousel.addEventListener('keydown', event => {
+        if (event.key === 'ArrowLeft') { event.preventDefault(); previous.click(); }
+        if (event.key === 'ArrowRight') { event.preventDefault(); next.click(); }
+    });
+    window.addEventListener('resize', update);
+    update();
+});
 
 // ========================================
 // INTERACTIVE AURORA BACKGROUND
