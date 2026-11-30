@@ -771,9 +771,9 @@ body.aurora-page {
     z-index: -1;
     pointer-events: none;
     background:
-        radial-gradient(ellipse at 12% 72%, rgba(153, 57, 85, .39), transparent 62%),
+        radial-gradient(ellipse at 12% 72%, rgba(23, 74, 56, .39), transparent 62%),
         radial-gradient(ellipse at 82% 23%, rgba(0, 159, 253, .42), transparent 62%),
-        radial-gradient(ellipse at 88% 92%, rgba(165, 36, 61, .37), transparent 62%),
+        radial-gradient(ellipse at 88% 92%, rgba(42, 111, 99, .37), transparent 62%),
         var(--background);
 }
 .aurora-page .navbar .motion-toggle {
@@ -816,7 +816,7 @@ body.aurora-page {
     transition: transform 180ms ease;
 }
 .motion-toggle[aria-checked="true"] .motion-switch {
-    background: #993955;
+    background: #174A38;
 }
 .motion-toggle[aria-checked="true"] .motion-switch::after {
     transform: translateX(16px);
@@ -844,9 +844,9 @@ header::before {
     height: 96px;
     background:
         radial-gradient(ellipse at 48% 0%, #FCFAEE 0%, #FCFAEE 12%, transparent 43%),
-        radial-gradient(ellipse at 0% 20%, rgba(153, 57, 85, .64), transparent 55%),
+        radial-gradient(ellipse at 0% 20%, rgba(23, 74, 56, .64), transparent 55%),
         radial-gradient(ellipse at 75% 0%, rgba(0, 159, 253, .57), transparent 52%),
-        radial-gradient(ellipse at 100% 90%, rgba(165, 36, 61, .60), transparent 48%),
+        radial-gradient(ellipse at 100% 90%, rgba(42, 111, 99, .60), transparent 48%),
         #FCFAEE;
 }
 @media (max-width: 800px) {
