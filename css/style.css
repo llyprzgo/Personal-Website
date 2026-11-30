@@ -531,7 +531,7 @@ header::before {
     width: 100%;
     aspect-ratio: 1 / 1;
     overflow: hidden;
-    background: #A7A7A7;
+    background: #E0DBCB;
 }
 .preview-media img {
     display: block;
@@ -542,10 +542,10 @@ header::before {
 }
 .preview-placeholder {
     width: 100%; height: 100%; display: block;
-    background: #9a9a9a;
+    background: #D8D3C2;
 }
-.preview-card:nth-child(3n + 2) .preview-placeholder { background: #a7a7a7; }
-.preview-card:nth-child(3n) .preview-placeholder { background: #b5b5b5; }
+.preview-card:nth-child(3n + 2) .preview-placeholder { background: #E0DBCB; }
+.preview-card:nth-child(3n) .preview-placeholder { background: #E8E3D4; }
 .preview-overlay {
     position: absolute;
     inset: 0;
