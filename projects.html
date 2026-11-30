@@ -7,7 +7,8 @@
     <link rel="stylesheet" href="https://use.typekit.net/vfg2emx.css">
     <link rel="stylesheet" href="css/style.css">
 </head>
-<body>
+<body class="aurora-page">
+    <canvas class="aurora-background" aria-hidden="true"></canvas>
     <header>
         <nav class="navbar" aria-label="Main navigation">
             <ul class="nav-links">
@@ -16,6 +17,10 @@
                 <li><a href="projects.html" aria-current="page">Projects</a></li>
                 <li><a href="contact.html">Contact</a></li>
             </ul>
+            <button type="button" class="motion-toggle" role="switch" aria-label="Background motion" aria-checked="false">
+                <span class="motion-label">Motion</span>
+                <span class="motion-switch" aria-hidden="true"></span>
+            </button>
         </nav>
     </header>
     <main class="projects-page">
