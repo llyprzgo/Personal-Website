@@ -852,3 +852,26 @@ header::before {
 @media (max-width: 800px) {
     header::before { height: 76px; }
 }
+
+
+/* Projects page only: keep the moving gradient around the edges. */
+body.aurora-edges-page .aurora-background {
+    -webkit-mask-image: radial-gradient(
+        ellipse at center,
+        transparent 0%,
+        transparent 34%,
+        rgba(0, 0, 0, 0.12) 46%,
+        rgba(0, 0, 0, 0.45) 60%,
+        rgba(0, 0, 0, 0.82) 74%,
+        rgba(0, 0, 0, 1) 100%
+    );
+    mask-image: radial-gradient(
+        ellipse at center,
+        transparent 0%,
+        transparent 34%,
+        rgba(0, 0, 0, 0.12) 46%,
+        rgba(0, 0, 0, 0.45) 60%,
+        rgba(0, 0, 0, 0.82) 74%,
+        rgba(0, 0, 0, 1) 100%
+    );
+}
