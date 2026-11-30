@@ -836,3 +836,19 @@ body.aurora-page {
 @media (prefers-reduced-motion: reduce) {
     .motion-switch::after { transition: none; }
 }
+
+
+/* Fixed, opaque gradient behind the navigation on every page.
+   Keeps scrolling content from showing above or beside the navbar. */
+header::before {
+    height: 96px;
+    background:
+        radial-gradient(ellipse at 48% 0%, #FCFAEE 0%, #FCFAEE 12%, transparent 43%),
+        radial-gradient(ellipse at 0% 20%, rgba(153, 57, 85, .64), transparent 55%),
+        radial-gradient(ellipse at 75% 0%, rgba(0, 159, 253, .57), transparent 52%),
+        radial-gradient(ellipse at 100% 90%, rgba(165, 36, 61, .60), transparent 48%),
+        #FCFAEE;
+}
+@media (max-width: 800px) {
+    header::before { height: 76px; }
+}
